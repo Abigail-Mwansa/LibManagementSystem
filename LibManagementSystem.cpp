@@ -1,27 +1,45 @@
 #include<iostream>
 #include<vector>
+#include<fstream>
 using namespace std;
 
-class Book {
+class Book{
 private:
     int bookID;
     string title;
     string author;
     bool isAvailable;
+
 public:
+    Book(int id,string bookTitle, string bookAuthor){
+    bookID = id;
+    title = bookTitle;
+    author = bookAuthor;
+    isAvailable = true;
+    }
+
     int getBookID(){
         return bookID;
     }
-    Book(int id,string bookTitle, string bookAuthor){
-        bookID = id;
-        title = bookTitle;
-        author = bookAuthor;
+    bool getAvailability(){
+        return isAvailable;
+    }
+    void markBorrowed(){
+        isAvailable = false;
+    }
+    void markReturned(){
         isAvailable = true;
     }
+    string getTitle(){
+        return title;
+    }
+    string getAuthor(){
+        return author;
+    }
     void displayBook(){
-        cout<<"Book ID: "<<bookID<<endl;
-        cout<<"Title: "<<title<<endl;
-        cout<<"Book Author: "<<author<<endl;
+        cout<<"Book ID :"<<bookID<<endl;
+        cout<<"Book Title: "<<title<<endl;
+        cout<<"Author : "<<author<<endl;
         if(isAvailable == true){
             cout<<"Status: Available"<<endl;
         }
@@ -29,53 +47,46 @@ public:
             cout<<"Status: Borrowed"<<endl;
         }
     }
-    bool getAvailability(){
-        return isAvailable;
-    }
-    void markBorrowed(){
-         isAvailable = false;
-    }
-    void markReturned(){
-         isAvailable = true;
-    }
 };
-//ADDING BOOKS THROUGH USER INPUTS
-void addBook(vector<Book>&books){
+void addBook(vector<Book>& books){
     int id;
     string title;
     string author;
 
     cout<<"\nEnter Book ID: ";
     cin>>id;
+    cin.ignore();
     cout<<"\nEnter Book Title: ";
-    cin>>title;
-    cout<<"\nEnter Author's Name: ";
-    cin>>author;
+    getline(cin, title);
+    cout<<"\nEnter Author Name: ";
+    getline(cin, author);
 
     Book newBook(id, title, author);
-    books.push_back(newBook);
-    cout<<"\nBook Added Successfully!"<<endl;
-}
 
-void displayAllBooks(vector<Book>&books){
+    books.push_back(newBook);
+    cout<<"\nBook added successfully!"<<endl;
+}
+void displayAllBooks(vector<Book>& books){
     if(books.empty()){
-        cout<<"\nNo books available in the library."<<endl;
+        cout<<"\nNo Books available in the library."<<endl;
     }
-    cout<<"\n===========LIBRARY BOOKS======="<<endl;
-    for(int i = 0; i<books.size();i++){
-        books[i].displayBook();
-        cout<<"_______________________________________"<<endl;
+    else{
+        cout<<"\n=====LIBRARY BOOKS======="<<endl;
+        for(int i = 0;i<books.size();i++){
+            books[i].displayBook();
+            cout<<"__________________________________________"<<endl;
+        }
     }
 }
-void searchBook(vector<Book>&books){
+void searchBook(vector<Book>& books){
     int searchID;
     bool found = false;
-    cout<<"\nEnter book ID to search: ";
-    cin>>searchID;
 
-    for(int i = 0;i<books.size(); i++){
+    cout<<"\nEnter Book ID to search: ";
+    cin>>searchID;
+    for(int i = 0;i<books.size();i++){
         if(books[i].getBookID() == searchID){
-            cout<<"\nBook found !"<<endl;
+            cout<<"\nBook found!"<<endl;
 
             books[i].displayBook();
             found = true;
@@ -83,81 +94,134 @@ void searchBook(vector<Book>&books){
         }
     }
     if(found == false){
-        cout<<"\nBook not found"<<endl;
+        cout<<"\nBook not found!"<<endl;
     }
 }
-void borrowBook(vector<Book>&books){
+//THE BORROW BOOK FUNCTION
+void borrowBook(vector<Book>& books){
     int searchID;
     bool found = false;
 
     cout<<"\nEnter Book ID to borrow: ";
     cin>>searchID;
-
-    for(int i = 0;i<books.size();i++){
+    for(int i = 0; i<books.size();i++){
         if(books[i].getBookID() == searchID){
             found = true;
-            if(books[i].getAvailability() == true){
-                books[i].markBorrowed();
-                cout<<"\nBook borrowed successfully!"<<endl;
 
+            if(books[i].getAvailability() == searchID){
+                books[i].markBorrowed();
+                cout<<"\nBook Borrowed Successfully."<<endl;
             }
             else{
-                cout<<"\nThis book is already borrowed!"<<endl;
+                cout<<"\nThis book is already borrowed."<<endl;
             }
             break;
         }
     }
     if(found == false){
-        cout<<"\nBook not found!"<<endl;
+        cout<<"\nBook not found."<<endl;
     }
 }
-void returnBook(vector<Book>&books){
+void returnBook(vector<Book>& books){
     int searchID;
     bool found = false;
 
-    cout<<"\nEnter Book ID to return: ";
+    cout<<"\nEnter book ID to return: ";
     cin>>searchID;
-    for(int i = 0;i<books.size();i++){
+    for(int i = 0; i<books.size();i++){
         if(books[i].getBookID() == searchID){
             found = true;
             if(books[i].getAvailability() == false){
-                books[i].markReturned();
-                cout<<"\nBook returned successfully!"<<endl;
+            books[i].markReturned();
+
+            cout<<"\nBook Returned Successfully."<<endl;
             }
             else{
-                cout<<"\nThis book was not borrowed!"<<endl;
+                cout<<"\nThis book was not borrowed."<<endl;
             }
             break;
         }
     }
     if(found == false){
-        cout<<"\nBook not found!"<<endl;
+        cout<<"\nBook not found."<<endl;
     }
 }
-int main(){
-    vector<Book> books;
+void deleteBook(vector<Book>& books){
+    int searchID;
+    bool found = false;
 
-    books.push_back(Book(101,"Introduction to C++ ", "Abigail Mwansa"));
-    books.push_back(Book(102,"Computer Networks ", "Ranni Rodriguez"));
-    books.push_back(Book(103,"Database Systems", "Noah Smith"));
+    cout<<"\nEnter book ID to delete: ";
+    cin>>searchID;
+    for(int i =0;i<books.size();i++){
+        if(books[i].getBookID() == searchID){
+            found = true;
+            books.erase(books.begin() + i);
+            cout<<"\nBook deleted successfully."<<endl;
 
-    addBook(books);
-    searchBook(books);
-    borrowBook(books);
-    returnBook(books);
-    displayAllBooks(books);
-
-
-   /* cout<<"==========LIBRARY SYSTEM========"<<endl;
-    for(int i =0; i<books.size();i++){
-        books[i].displayBook();
-        cout<<"----------------------------------------"<<endl;
+            break;
+        }
     }
+    if(found == false){
+        cout<<"Book not found."<<endl;
+    }
+}
+//function for saving books
+void saveBooks(vector<Book>& books){
+    ofstream outFile("books.txt");
+    if(!outFile){
+        cout<<"Error opening file!"<<endl;
+    }
+    for(int i =0;i<books.size();i++){
+        outFile<<books[i].getBookID()<<"|"<<books[i].getTitle()<<"|"<<books[i].getAuthor()<<"|"<<books[i].getAvailability()<<endl;
+    }
+    outFile.close();
+    cout<<"\nBooks saved successfully."<<endl;
+}
 
-   // Book book1(101,"Introduction to C++ ", "Abigail Mwansa");
-  //  book1.displayBook(); */
-  //  book1.displayBook(); */
+void loadBooks(vector<Book>& books){
+    ifstream inFile("books.txt");
+    if(!inFile){
+        cout<<"No Saved books found."<<endl;
+    }
+    string id;
+    string title;
+    string author;
+    string availability;
 
+    while(getline(inFile, id ,'|') && getline(inFile, title, '|') && getline(inFile, author ,'|') && getline(inFile, availability)){
+                                                                     Book newBook(stoi(id), title, author);
+                                                                     if(availability == "0"){
+                                                                        newBook.markBorrowed();
+                                                                     }
+
+                                                                     books.push_back(newBook);
+                                                                     }
+                                                                     inFile.close();
+
+                                                                     cout<<"\nBooks loaded successfully."<<endl;
+}
+int main(){
+
+    vector<Book> books;
+    books.push_back(Book(101, "Introduction to C++", "John Smith"));
+    books.push_back(Book(102, "Computer Networks", "Luke Clayford"));
+    books.push_back(Book(103,"DataBase Systems", "Mary Brown"));
+
+   addBook(books);
+   loadBooks(books);
+   displayAllBooks(books);
+   searchBook(books);
+   borrowBook(books);
+   returnBook(books);
+   deleteBook(books);
+   displayAllBooks(books);
+   saveBooks(books);
+   /*cout<<"========LIBRARY BOOKS========"<<endl;
+    Book book1(101, "Introduction to C++", "John Smith");
+    book1.displayBook();
+   for(int i = 0;i<books.size();i++){
+    books[i].displayBook();
+    cout<<"-----------------------------------------"<<endl;
+   }*/
     return 0;
-
 }
